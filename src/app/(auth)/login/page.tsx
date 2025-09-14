@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
+import { useUser } from "@/context/userContext";
 
 const schema = z.object({
   email: z.email(),
@@ -15,6 +16,7 @@ type FormData = z.infer<typeof schema>;
 
 export default function LoginPage() {
   const router = useRouter();
+  const { setUser } = useUser();
   const {
     register,
     handleSubmit,
@@ -33,6 +35,8 @@ export default function LoginPage() {
     });
 
     if (response.ok) {
+      const data = await response.json();
+      setUser(data.user);
       router.push("/buyers");
     } else {
       // Handle error
