@@ -77,6 +77,10 @@ export default function NewBuyerPage() {
   });
 
   const onSubmit = async (data: BuyerFields) => {
+    if (!user) {
+      alert("You must be logged in to create a new buyer");
+      return;
+    }
     console.log(data);
     const response = await fetch("/api/buyers/new", {
       method: "POST",
@@ -95,11 +99,11 @@ export default function NewBuyerPage() {
     "w-full px-2 py-1 focus:outline-none ring-black focus:ring rounded-md border border-neutral-200";
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md shadow-neutral-100">
+    <div className="p-4">
+      <div className="max-w-4xl mx-auto bg-white p-8 rounded-lg border border-neutral-200">
         <h1 className="text-2xl font-bold mb-6">Create New Buyer</h1>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label
                 htmlFor="fullName"

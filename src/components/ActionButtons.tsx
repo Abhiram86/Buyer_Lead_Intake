@@ -4,11 +4,18 @@ import { FileUp, Plus, Users } from "lucide-react";
 import Button from "./Button";
 import { Buyer } from "./Buyers/Buyer.type";
 import useCSV from "@/hooks/useCsv";
+import Modal from "./Modal";
+import { useUser } from "@/context/userContext";
 
 export default function ActionButtons() {
-  const { data, errors, importCSV } = useCSV<Buyer>();
+  const { data, setData, errors, importCSV } = useCSV<Buyer>();
+  const { user } = useUser();
 
   const handleImportCsv = () => {
+    if (!user) {
+      alert("You must be logged in to import a CSV file");
+      return;
+    }
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".csv";
@@ -69,6 +76,9 @@ export default function ActionButtons() {
           </Button>
         ))}
       </div>
+      {data && (
+        <Modal onClose={() => setData(null)} data={data} errors={errors} />
+      )}
     </div>
   );
 }

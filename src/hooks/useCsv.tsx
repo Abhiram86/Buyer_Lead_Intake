@@ -3,15 +3,15 @@ import Papa from "papaparse";
 import { buyerSchema } from "@/app/buyers/new/page";
 
 type UseCSVReturn<T> = {
-  data: T[];
+  data: T[] | null;
   errors: string[];
-  setData: React.Dispatch<React.SetStateAction<T[]>>;
+  setData: React.Dispatch<React.SetStateAction<T[] | null>>;
   importCSV: (file: File) => void;
   exportCSV: (filename?: string) => void;
 };
 
 export default function useCSV<T>(): UseCSVReturn<T> {
-  const [data, setData] = useState<T[]>([]);
+  const [data, setData] = useState<T[] | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
 
   const importCSV = (file: File) => {
@@ -43,6 +43,7 @@ export default function useCSV<T>(): UseCSVReturn<T> {
   };
 
   const exportCSV = (filename = "data.csv") => {
+    if (!data) return;
     const csv = Papa.unparse(data);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
