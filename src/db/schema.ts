@@ -32,7 +32,7 @@ export const propertyTypeEnum = pgEnum("propertyType", [
   "Retail",
 ]);
 
-export const bhkEnum = pgEnum("bhk", ["1", "2", "3", "4", "Studio"]);
+export const bhkEnum = pgEnum("bhk", ["1", "2", "3", "4", "Studio", ""]);
 
 export const purposeEnum = pgEnum("purpose", ["Buy", "Rent"]);
 

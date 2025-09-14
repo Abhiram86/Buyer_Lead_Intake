@@ -14,8 +14,9 @@ import {
 } from "@/db/schema";
 import Button from "@/components/Button";
 import { Buyer } from "@/components/Buyers/Buyer.type";
+import { useUser } from "@/context/userContext";
 
-const buyerSchema = z.object({
+export const buyerSchema = z.object({
   fullName: z.string().min(4, "Full name is required"),
   email: z.email("Invalid email address").optional().or(z.literal("")),
   phone: z
@@ -24,20 +25,32 @@ const buyerSchema = z.object({
     .max(15, "Phone number is having more than 15 digits"),
   city: z.enum(citiesEnum.enumValues),
   propertyType: z.enum(propertyTypeEnum.enumValues),
-  bhk: z.enum(bhkEnum.enumValues.map((v) => v.toString())).optional(),
+  bhk: z
+    .preprocess(
+      (val) => String(val),
+      z.enum(bhkEnum.enumValues.map((v) => v.toString()))
+    )
+    .optional(),
   purpose: z.enum(purposeEnum.enumValues),
   budgetMin: z.coerce.number().optional(),
   budgetMax: z.coerce.number().optional(),
   timeline: z.enum(timelineEnum.enumValues),
   source: z.enum(sourceEnum.enumValues),
   status: z.enum(statusEnum.enumValues),
-  tags: z.array(z.string()).optional(),
+  tags: z
+    .preprocess(
+      (val) =>
+        typeof val === "string" ? val.split(",").map((v) => v.trim()) : val,
+      z.array(z.string())
+    )
+    .optional(),
   notes: z.string().optional(),
 });
 
 type BuyerFields = Omit<Buyer, "id" | "updatedAt" | "updatedBy">;
 
 export default function NewBuyerPage() {
+  const { user } = useUser();
   const {
     register,
     handleSubmit,
@@ -58,12 +71,24 @@ export default function NewBuyerPage() {
       fullName: "",
       tags: [],
       notes: "",
+      ownerId: user?.id,
       phone: "",
     },
   });
 
-  const onSubmit = (data: BuyerFields) => {
+  const onSubmit = async (data: BuyerFields) => {
     console.log(data);
+    const response = await fetch("/api/buyers/new", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+    if (response.ok) {
+      const data = await response.json();
+      alert(data.message);
+    }
   };
 
   const inputCLass =

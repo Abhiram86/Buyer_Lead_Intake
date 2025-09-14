@@ -1,9 +1,15 @@
-import { Plus, Search } from "lucide-react";
+"use client";
+
+import { FileDown, Plus, Search } from "lucide-react";
 import { Buyer } from "./Buyer.type";
 import Table from "./Table";
 import Button from "../Button";
+import useCSV from "@/hooks/useCsv";
+import { useEffect } from "react";
 
 export default function List({ data }: { data: Buyer[] }) {
+  const { data: buyers, setData, exportCSV } = useCSV<Buyer>();
+  useEffect(() => setData(data), [data, setData]);
   return (
     <div className="space-y-4">
       <div className="flex gap-2 justify-between">
@@ -11,7 +17,7 @@ export default function List({ data }: { data: Buyer[] }) {
           <input
             type="search"
             placeholder="Search"
-            className="peer w-full px-2 py-1 focus:outline-none ring-black focus:ring rounded-l-md border border-r-0 border-neutral-200"
+            className="peer w-full max-w-lg px-2 py-1 focus:outline-none ring-black focus:ring rounded-l-md border border-r-0 border-neutral-200"
             name=""
             id=""
           />
@@ -22,10 +28,18 @@ export default function List({ data }: { data: Buyer[] }) {
         <Button
           router={{ href: "/buyers/new" }}
           className="min-w-max flex items-center gap-1"
-          variant="primary"
+          variant="secondary"
         >
           <Plus size={16} />
-          <p>Add Buyer</p>
+          <p className="hidden sm:block">Add Buyer</p>
+        </Button>
+        <Button
+          onClick={() => exportCSV()}
+          className="min-w-max flex items-center gap-1"
+          variant="primary"
+        >
+          <FileDown size={16} />
+          <p className="hidden sm:block">Export CSV</p>
         </Button>
       </div>
       <div>

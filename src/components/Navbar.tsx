@@ -3,7 +3,7 @@ import AuthButton from "./AuthButton";
 
 export default function Navbar() {
   return (
-    <header className="p-4 sticky top-0 z-20 bg-white border-b">
+    <header className="p-4 sticky top-0 z-20 bg-white text-black border-b">
       <nav className="flex items-center justify-between">
         <Link href="/" className="text-lg cursor-pointer font-medium">
           Buyers Tracker

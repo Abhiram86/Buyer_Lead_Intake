@@ -14,5 +14,6 @@ export interface Buyer {
   status: string;
   tags?: string[] | null;
   notes?: string;
+  ownerId: string;
   updatedAt: string;
 }
