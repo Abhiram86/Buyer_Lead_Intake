@@ -1,17 +1,19 @@
-import { ArrowUpRight, Pen, Trash2 } from "lucide-react";
 import type { Buyer } from "./Buyer.type";
-import { useUser } from "@/context/userContext";
-import Link from "next/link";
-import { useState } from "react";
 import TableClientRow from "./TableClient";
 
-export default function Table({ buyers }: { buyers: Buyer[] }) {
+export default function Table({
+  buyers,
+  fromInput = false,
+}: {
+  buyers: Buyer[];
+  fromInput?: boolean;
+}) {
   return (
-    <div className="overflow-x-auto h-[calc(100vh-10rem)] overflow-auto bg-white rounded-md border">
+    <div className="overflow-x-auto overflow-auto bg-white rounded-md border">
       <table className="w-full border-collapse">
         <thead className="bg-gray-100 sticky top-0 text-left">
           <tr className="text-sm font-medium">
-            <th className="px-3 py-1">Action</th>
+            {!fromInput && <th className="px-3 py-1">Action</th>}
             <th className="px-3 py-1">Name</th>
             <th className="px-3 py-1">Email</th>
             <th className="px-3 py-1">Phone</th>
@@ -29,7 +31,12 @@ export default function Table({ buyers }: { buyers: Buyer[] }) {
         </thead>
         <tbody>
           {buyers.map((buyer, index) => (
-            <TableClientRow buyer={buyer} index={index} key={buyer.id}>
+            <TableClientRow
+              fromInput={fromInput}
+              buyer={buyer}
+              index={index}
+              key={buyer.id ?? index}
+            >
               <td className="px-3 py-1">{buyer.fullName}</td>
               <td className="px-3 py-1">{buyer.email ?? "-"}</td>
               <td className="px-3 py-1">{buyer.phone}</td>

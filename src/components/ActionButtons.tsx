@@ -8,7 +8,7 @@ import Modal from "./Modal";
 import { useUser } from "@/context/userContext";
 
 export default function ActionButtons() {
-  const { data, setData, errors, importCSV } = useCSV<Buyer>();
+  const { data, setData, errors, importCSV } = useCSV();
   const { user } = useUser();
 
   const handleImportCsv = () => {

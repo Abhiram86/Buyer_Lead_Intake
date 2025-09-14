@@ -1,30 +1,34 @@
 import { useState } from "react";
 import Papa from "papaparse";
-import { buyerSchema } from "@/app/buyers/new/page";
+import { buyerSchema } from "@/components/Buyers/BuyerForm";
+import { Buyer } from "@/components/Buyers/Buyer.type";
+import { useUser } from "@/context/userContext";
 
-type UseCSVReturn<T> = {
-  data: T[] | null;
+type UseCSVReturn = {
+  data: Buyer[] | null;
   errors: string[];
-  setData: React.Dispatch<React.SetStateAction<T[] | null>>;
+  setData: React.Dispatch<React.SetStateAction<Buyer[] | null>>;
   importCSV: (file: File) => void;
   exportCSV: (filename?: string) => void;
 };
 
-export default function useCSV<T>(): UseCSVReturn<T> {
-  const [data, setData] = useState<T[] | null>(null);
+export default function useCSV() {
+  const [data, setData] = useState<Buyer[] | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  const { user } = useUser();
 
   const importCSV = (file: File) => {
-    Papa.parse<T>(file, {
+    Papa.parse<Buyer>(file, {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
-        const parsedData: T[] = [];
+        const parsedData: Buyer[] = [];
         const errors: string[] = [];
         results.data.forEach((row, i) => {
-          const validation = buyerSchema.safeParse(row);
+          const rowWithId = { ...row, ownerId: user?.id };
+          const validation = buyerSchema.safeParse(rowWithId);
           if (validation.success) {
-            parsedData.push(validation.data as T);
+            parsedData.push(validation.data as Buyer);
           } else {
             errors.push(
               `Row ${i + 1}: ${validation.error.issues
