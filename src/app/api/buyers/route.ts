@@ -18,7 +18,6 @@ export async function GET(request: NextRequest) {
         )
       )
       .orderBy(desc(buyersTable.updatedAt));
-    // console.log(buyers);
 
     return new Response(JSON.stringify(buyers));
   }
