@@ -14,9 +14,13 @@ export default function RecentItem({
   return (
     <div className="pb-2">
       <p className="font-medium">{buyerName}</p>
-      <p className="text-neutral-400">{desc}</p>
+      <div>
+        <p className="text-black text-sm">changes: </p>
+        <p className="text-neutral-400 text-sm">{desc}</p>
+      </div>
       <p className="text-sm text-neutral-400">
-        {updatedAt} by {updatedBy}
+        -by <span className="font-medium text-black">{updatedBy}</span> at{" "}
+        {new Date(updatedAt).toDateString()}
       </p>
     </div>
   );

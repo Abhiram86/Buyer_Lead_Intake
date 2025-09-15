@@ -31,8 +31,8 @@ export async function GET(request: Request) {
     const formattedHistory = history.map((item) => ({
       id: item.id,
       buyerName: item.buyerName,
-      changedBy: item.changedBy,
-      changedAt: item.changedAt,
+      updatedBy: item.changedBy,
+      updatedAt: item.changedAt,
       desc: Object.entries(
         item.diff as Record<string, { old: string; new: string }>
       )
