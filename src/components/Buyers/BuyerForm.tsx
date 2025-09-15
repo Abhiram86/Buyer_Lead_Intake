@@ -15,35 +15,57 @@ import {
 import Button from "@/components/Button";
 import { LoaderCircle } from "lucide-react";
 
-export const buyerSchema = z.object({
-  fullName: z.string().min(4, "Full name is required"),
-  email: z.email("Invalid email address").optional().or(z.literal("")),
-  phone: z
-    .string()
-    .min(10, "Phone number is having less than 10 digits")
-    .max(15, "Phone number is having more than 15 digits"),
-  city: z.enum(citiesEnum.enumValues),
-  propertyType: z.enum(propertyTypeEnum.enumValues),
-  bhk: z.preprocess((val) => {
-    if (val === "" || val === undefined || val === null) return undefined; // 👈 allow empty
-    return String(val);
-  }, z.enum(bhkEnum.enumValues.map((v) => v.toString())).optional()),
-  purpose: z.enum(purposeEnum.enumValues),
-  budgetMin: z.coerce.number().optional(),
-  budgetMax: z.coerce.number().optional(),
-  timeline: z.enum(timelineEnum.enumValues),
-  source: z.enum(sourceEnum.enumValues),
-  status: z.enum(statusEnum.enumValues),
-  tags: z
-    .preprocess(
-      (val) =>
-        typeof val === "string" ? val.split(",").map((v) => v.trim()) : val,
-      z.array(z.string())
-    )
-    .optional(),
-  notes: z.string().optional(),
-  ownerId: z.string("Owner ID is required."),
-});
+export const buyerSchema = z
+  .object({
+    fullName: z.string().min(2, "Atleast 2 characters required"),
+    email: z.email("Invalid email address").optional().or(z.literal("")),
+    phone: z
+      .string()
+      .min(10, "Phone number is having less than 10 digits")
+      .max(15, "Phone number is having more than 15 digits"),
+    city: z.enum(citiesEnum.enumValues),
+    propertyType: z.enum(propertyTypeEnum.enumValues),
+    bhk: z.preprocess((val) => {
+      if (val === "" || val === undefined || val === null) return undefined; // 👈 allow empty
+      return String(val);
+    }, z.enum(bhkEnum.enumValues.map((v) => v.toString())).optional()),
+    purpose: z.enum(purposeEnum.enumValues),
+    budgetMin: z.coerce.number().optional(),
+    budgetMax: z.coerce.number().optional(),
+    timeline: z.enum(timelineEnum.enumValues),
+    source: z.enum(sourceEnum.enumValues),
+    status: z.enum(statusEnum.enumValues),
+    tags: z
+      .preprocess(
+        (val) =>
+          typeof val === "string" ? val.split(",").map((v) => v.trim()) : val,
+        z.array(z.string())
+      )
+      .optional(),
+    notes: z.string().optional(),
+    ownerId: z.string("Owner ID is required."),
+  })
+  .superRefine((data, ctx) => {
+    if (data.budgetMin && data.budgetMax) {
+      if (data.budgetMin > data.budgetMax) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Budget min should be less than budget max",
+          path: ["budgetMin"],
+        });
+      }
+    }
+    if (
+      (data.propertyType === "Apartment" || data.propertyType === "Villa") &&
+      !data.bhk
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "BHK is required for Apartment or Villa",
+        path: ["bhk"],
+      });
+    }
+  });
 
 export type BuyerFields = z.infer<typeof buyerSchema>;
 
@@ -198,6 +220,9 @@ export default function BuyerForm({
               </option>
             ))}
           </select>
+          {errors.bhk && (
+            <p className="mt-2 text-sm text-red-600">{errors.bhk.message}</p>
+          )}
         </div>
         <div>
           <label
@@ -254,6 +279,11 @@ export default function BuyerForm({
               className={inputCLass}
               disabled={isViewMode}
             />
+            {errors.budgetMin && (
+              <p className="mt-2 text-sm text-red-600">
+                {errors.budgetMin.message}
+              </p>
+            )}
           </div>
           <div>
             <label
