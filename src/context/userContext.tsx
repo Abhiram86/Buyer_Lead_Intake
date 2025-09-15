@@ -27,7 +27,7 @@ export default function UserProvider({ children }: any) {
         const userdata = await resp.json();
         setUser(userdata.user);
       } else {
-        console.error("Error loading user");
+        console.log("Error loading user");
       }
     };
     loadUser();

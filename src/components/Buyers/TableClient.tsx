@@ -4,6 +4,8 @@ import { useUser } from "@/context/userContext";
 import { Buyer } from "./Buyer.type";
 import { ArrowUpRight, Pen, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useBuyer } from "@/context/buyerContext";
+import { useRouter } from "next/navigation";
 
 export default function TableClientRow({
   fromInput = false,
@@ -16,7 +18,19 @@ export default function TableClientRow({
   index: number;
   children: React.ReactNode;
 }) {
+  if (!buyer) return null;
   const { user } = useUser();
+  const { setBuyers } = useBuyer();
+  const navigate = useRouter();
+  const handleDelete = async () => {
+    const response = await fetch(`/api/buyers/${buyer.id}`, {
+      method: "DELETE",
+    });
+    if (response.ok) {
+      setBuyers((prev) => prev.filter((b) => b.id !== buyer.id));
+      navigate.refresh();
+    }
+  };
   return (
     <tr
       key={buyer.id ?? index}
@@ -33,7 +47,12 @@ export default function TableClientRow({
               <Link href={`/buyers/${buyer.id}`}>
                 <Pen size={16} className="cursor-pointer" color="green" />
               </Link>
-              <Trash2 size={16} className="cursor-pointer" color="red" />
+              <Trash2
+                onClick={handleDelete}
+                size={16}
+                className="cursor-pointer"
+                color="red"
+              />
             </>
           ) : (
             <Link href={`/buyers/${buyer.id}`}>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useUser } from "@/context/userContext";
 import BuyerForm, { BuyerFields } from "@/components/Buyers/BuyerForm";
@@ -15,6 +15,7 @@ export default function NewBuyerPage() {
       alert("You must be logged in to create a new buyer");
       return;
     }
+    data["ownerId"] = user.id;
     const response = await fetch("/api/buyers/new", {
       method: "POST",
       headers: {
@@ -24,15 +25,11 @@ export default function NewBuyerPage() {
     });
     if (response.ok) {
       const data = await response.json();
-      addBuyer(data.buyer);
+      addBuyer(data.buyer[0]);
       alert(data.message);
       router.push("/buyers");
     }
   };
-
-  if (!user) {
-    return <div>Loading...</div>;
-  }
 
   return (
     <div className="p-4">
@@ -55,7 +52,7 @@ export default function NewBuyerPage() {
             fullName: "",
             tags: [],
             notes: "",
-            ownerId: user.id,
+            ownerId: user?.id,
             phone: "",
           }}
         />

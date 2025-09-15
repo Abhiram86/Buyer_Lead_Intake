@@ -16,6 +16,7 @@ export default async function BuyersLayout({
 }: {
   children: React.ReactNode;
 }) {
+  console.log("Rendering BuyersLayout");
   const initialBuyers = await getBuyers();
   return (
     <BuyerProvider initialBuyers={initialBuyers}>{children}</BuyerProvider>
