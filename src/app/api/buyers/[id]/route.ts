@@ -1,6 +1,5 @@
-import { buyerSchema } from "@/components/Buyers/BuyerForm";
 import { db } from "@/db/config";
-import { buyersTable } from "@/db/schema";
+import { buyer_history, buyersTable, historyRelations } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
@@ -32,23 +31,45 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const body = await request.json();
   try {
-    const body = await request.json();
-    // console.log(body);
-    const updatedBuyer = await db
-      .update(buyersTable)
-      // @ts-ignore
-      .set(body)
-      .where(eq(buyersTable.id, id))
-      .returning();
+    const updatedBuyer = await db.transaction(async (tx) => {
+      const old: Record<string, any>[] = await tx
+        .select()
+        .from(buyersTable)
+        .where(eq(buyersTable.id, id));
+      const updated: Record<string, any>[] = await tx
+        .update(buyersTable)
+        .set(body)
+        .where(eq(buyersTable.id, id))
+        .returning();
 
-    if (updatedBuyer.length === 0) {
+      const diff: Record<string, { old: any; new: any }> = {};
+      for (const key of Object.keys(body)) {
+        if (key === "updatedAt" || key === "ownerId") continue;
+        if (Array.isArray(body[key])) {
+          if (JSON.stringify(old[0][key]) !== JSON.stringify(body[key])) {
+            diff[key] = { old: old[0][key], new: updated[0][key] };
+          }
+        } else if (old[0][key] !== body[key]) {
+          diff[key] = { old: old[0][key], new: updated[0][key] };
+        }
+      }
+
+      await tx.insert(buyer_history).values({
+        buyerId: id,
+        changedBy: body.ownerId,
+        diff: diff,
+      });
+
+      return updated[0];
+    });
+    if (!updatedBuyer) {
       return NextResponse.json({ message: "Buyer not found" }, { status: 404 });
     }
-
     return NextResponse.json({
       message: "Buyer updated successfully",
-      buyer: updatedBuyer[0],
+      buyer: updatedBuyer,
     });
   } catch (error) {
     console.error(error);

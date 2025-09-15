@@ -27,7 +27,7 @@ export default function TableClientRow({
       }`}
     >
       {!fromInput && (
-        <td className="px-3 py-1 items-center mt-3 flex flex-row gap-1 ">
+        <td className="px-3 py-1 mt-3 items-center flex flex-row gap-1 ">
           {buyer.ownerId === user?.id ? (
             <>
               <Link href={`/buyers/${buyer.id}`}>

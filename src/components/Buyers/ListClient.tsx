@@ -2,16 +2,17 @@
 
 import { Search, Plus, FileDown } from "lucide-react";
 import Button from "../Button";
-import { Buyer } from "./Buyer.type";
 import useCSV from "@/hooks/useCsv";
 import { useEffect } from "react";
+import { useBuyer } from "@/context/buyerContext";
 
-export default function ListClient({ data }: { data: Buyer[] }) {
-  const { data: buyers, setData, exportCSV } = useCSV<Buyer>();
-  useEffect(() => setData(data), [data, setData]);
+export default function ListClient() {
+  const { buyers } = useBuyer();
+  const { data, setData, exportCSV } = useCSV();
+  useEffect(() => setData(buyers), [data, setData]);
   return (
     <>
-      <div className="flex-1 flex w-full items-center">
+      <div className="flex-1 bg-white z-10 flex w-full items-center">
         <input
           type="search"
           placeholder="Search"

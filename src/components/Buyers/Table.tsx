@@ -11,7 +11,7 @@ export default function Table({
   return (
     <div className="overflow-x-auto overflow-auto bg-white rounded-md border">
       <table className="w-full border-collapse">
-        <thead className="bg-gray-100 sticky top-0 text-left">
+        <thead className="bg-gray-100 text-left">
           <tr className="text-sm font-medium">
             {!fromInput && <th className="px-3 py-1">Action</th>}
             <th className="px-3 py-1">Name</th>

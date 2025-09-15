@@ -2,14 +2,14 @@
 
 import { useUser } from "@/context/userContext";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Buyer } from "./Buyers/Buyer.type";
 import BuyerForm, { BuyerFields, buyerSchema } from "./Buyers/BuyerForm";
+import { useBuyer } from "@/context/buyerContext";
 
-export default function ClientForm({ id, data }: { id: string; data: Buyer }) {
+export default function ClientForm({ id }: { id: string }) {
   const { user } = useUser();
   const router = useRouter();
-  const [buyer, setBuyer] = useState<Buyer | null>(data);
+  const { buyers, updateBuyer } = useBuyer();
+  const buyer = buyers.find((b) => b.id === id);
 
   const onSubmit = async (data: BuyerFields) => {
     const validated = buyerSchema.safeParse(data);
@@ -26,6 +26,8 @@ export default function ClientForm({ id, data }: { id: string; data: Buyer }) {
     });
 
     if (response.ok) {
+      const updatedBuyerData = await response.json();
+      updateBuyer(updatedBuyerData.buyer);
       alert("Buyer updated successfully!");
       router.push("/buyers");
     } else {
@@ -41,7 +43,7 @@ export default function ClientForm({ id, data }: { id: string; data: Buyer }) {
   return (
     <div className="max-w-4xl mx-auto bg-white p-8 rounded-lg border border-neutral-200">
       <h1 className="text-2xl font-bold mb-6">
-        {isOwner ? "Edit Buyer" : "View Buyer"}
+        {isOwner ? "Edit/View Buyer" : "View Buyer"}
       </h1>
       <BuyerForm
         // @ts-ignore

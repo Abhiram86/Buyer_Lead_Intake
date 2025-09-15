@@ -17,7 +17,7 @@ export default function Modal({
       <h1 className="text-lg font-medium">Uploaded CSV</h1>
       <span className="flex gap-2">
         <p>Total: {data.length + errors.length}</p>
-        <p className="text-green-500">Success: {data.length}</p>
+        <p className="text-green-500">Correct: {data.length}</p>
         <p className="text-red-500">Error: {errors.length}</p>
       </span>
       <div className="max-h-80 overflow-y-scroll">

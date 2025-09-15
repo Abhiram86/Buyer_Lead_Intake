@@ -308,6 +308,21 @@ export default function BuyerForm({
             ))}
           </select>
         </div>
+        <div>
+          <label
+            htmlFor="tags"
+            className="block text-sm font-medium text-gray-700"
+          >
+            Tags
+          </label>
+          <input
+            id="tags"
+            type="text"
+            {...register("tags")}
+            className={inputCLass}
+            disabled={isViewMode}
+          />
+        </div>
       </div>
 
       <div>

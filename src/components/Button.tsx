@@ -29,7 +29,7 @@ export default function Button({
     primary: "bg-black text-white ring-1 ring-black",
     secondary: "bg-white text-black ring-1 ring-neutral-200",
     ghost: "bg-transparent text-black",
-    danger: "bg-red-900 text-red-400",
+    danger: "bg-red-900 text-red-300",
   };
   return (
     <button

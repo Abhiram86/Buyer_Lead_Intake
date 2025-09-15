@@ -1,19 +1,20 @@
-"use client";
+'use client';
 
 import { useUser } from "@/context/userContext";
 import BuyerForm, { BuyerFields } from "@/components/Buyers/BuyerForm";
 import { useRouter } from "next/navigation";
+import { useBuyer } from "@/context/buyerContext";
 
 export default function NewBuyerPage() {
   const { user } = useUser();
   const router = useRouter();
+  const { addBuyer } = useBuyer();
 
   const onSubmit = async (data: BuyerFields) => {
     if (!user) {
       alert("You must be logged in to create a new buyer");
       return;
     }
-    console.log(data);
     const response = await fetch("/api/buyers/new", {
       method: "POST",
       headers: {
@@ -23,6 +24,7 @@ export default function NewBuyerPage() {
     });
     if (response.ok) {
       const data = await response.json();
+      addBuyer(data.buyer);
       alert(data.message);
       router.push("/buyers");
     }

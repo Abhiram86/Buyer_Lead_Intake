@@ -2,7 +2,6 @@
 
 import { FileUp, Plus, Users } from "lucide-react";
 import Button from "./Button";
-import { Buyer } from "./Buyers/Buyer.type";
 import useCSV from "@/hooks/useCsv";
 import Modal from "./Modal";
 import { useUser } from "@/context/userContext";
@@ -59,7 +58,7 @@ export default function ActionButtons() {
   ];
 
   return (
-    <div className="p-8 w-full max-w-96 h-fit shadow-lg shadow-neutral-200 rounded-lg space-y-1 divide-y divide-neutral-200">
+    <div className="p-8 w-full max-w-86 h-fit shadow-lg shadow-neutral-200 rounded-lg space-y-1 divide-y divide-neutral-200">
       <h1 className="text-lg font-semibold mb-4">Quick Actions</h1>
       <div className="flex flex-col gap-1">
         {actions.map((action) => (
