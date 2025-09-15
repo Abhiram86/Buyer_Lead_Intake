@@ -6,6 +6,8 @@ import * as z from "zod";
 import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import { useUser } from "@/context/userContext";
+import { useState } from "react";
+import { LoaderCircle } from "lucide-react";
 
 const schema = z.object({
   email: z.email(),
@@ -17,6 +19,7 @@ type FormData = z.infer<typeof schema>;
 export default function LoginPage() {
   const router = useRouter();
   const { setUser } = useUser();
+  const [loading, setLoading] = useState(false);
   const {
     register,
     handleSubmit,
@@ -26,21 +29,28 @@ export default function LoginPage() {
   });
 
   const onSubmit = async (data: FormData) => {
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
+    try {
+      setLoading(true);
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
 
-    if (response.ok) {
-      const data = await response.json();
-      setUser(data.user);
-      router.push("/buyers");
-    } else {
-      // Handle error
-      console.error("Login failed");
+      if (response.ok) {
+        const data = await response.json();
+        setUser(data.user);
+        router.push("/buyers");
+      } else {
+        // Handle error
+        console.error("Login failed");
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -77,8 +87,14 @@ export default function LoginPage() {
             </p>
           )}
         </div>
-        <Button type="submit" variant="primary">
-          Login
+        <Button
+          disabled={loading}
+          className="flex disabled:bg-neutral-600 items-center gap-2"
+          type="submit"
+          variant="primary"
+        >
+          <p>Login</p>
+          {loading && <LoaderCircle className="animate-spin" size={16} />}
         </Button>
         <p className="text-sm">
           Don&apos;t have an account?{" "}

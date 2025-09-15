@@ -13,6 +13,7 @@ import {
   statusEnum,
 } from "@/db/schema";
 import Button from "@/components/Button";
+import { LoaderCircle } from "lucide-react";
 
 export const buyerSchema = z.object({
   fullName: z.string().min(4, "Full name is required"),
@@ -47,6 +48,7 @@ export const buyerSchema = z.object({
 export type BuyerFields = z.infer<typeof buyerSchema>;
 
 interface BuyerFormProps {
+  loading: boolean;
   defaultValues?: Partial<BuyerFields>;
   onSubmit: (data: BuyerFields) => void;
   isViewMode?: boolean;
@@ -54,6 +56,7 @@ interface BuyerFormProps {
 }
 
 export default function BuyerForm({
+  loading,
   defaultValues,
   onSubmit,
   isViewMode = false,
@@ -343,7 +346,14 @@ export default function BuyerForm({
 
       {!isViewMode && (
         <div className="flex justify-end">
-          <Button type="submit">{buttonText}</Button>
+          <Button
+            className="flex disabled:bg-neutral-600 items-center gap-2"
+            disabled={loading}
+            type="submit"
+          >
+            <p>{buttonText}</p>
+            {loading && <LoaderCircle className="animate-spin" size={16} />}
+          </Button>
         </div>
       )}
     </form>

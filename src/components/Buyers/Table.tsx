@@ -14,7 +14,7 @@ export default function Table({
         <thead className="bg-gray-100 text-left">
           <tr className="text-sm font-medium">
             {!fromInput && <th className="px-3 py-1">Action</th>}
-            <th className="px-3 py-1">id</th>
+            {/* <th className="px-3 py-1">id</th> */}
             <th className="px-3 py-1">Name</th>
             <th className="px-3 py-1">Email</th>
             <th className="px-3 py-1">Phone</th>
@@ -39,7 +39,7 @@ export default function Table({
               index={index}
               key={buyer.id ?? index}
             >
-              <td className="px-3 py-1">{buyer.id}</td>
+              {/* <td className="px-3 py-1">{buyer.id}</td> */}
               <td className="px-3 py-1">{buyer.fullName}</td>
               <td className="px-3 py-1">{buyer.email ?? "-"}</td>
               <td className="px-3 py-1">{buyer.phone}</td>

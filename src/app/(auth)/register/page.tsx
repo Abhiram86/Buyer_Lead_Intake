@@ -6,6 +6,8 @@ import * as z from "zod";
 import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import { useUser } from "@/context/userContext";
+import { LoaderCircle } from "lucide-react";
+import { useState } from "react";
 
 const schema = z.object({
   name: z.string().min(3),
@@ -18,6 +20,7 @@ type FormData = z.infer<typeof schema>;
 export default function RegisterPage() {
   const router = useRouter();
   const { setUser } = useUser();
+  const [loading, setLoading] = useState(false);
   const {
     register,
     handleSubmit,
@@ -27,21 +30,28 @@ export default function RegisterPage() {
   });
 
   const onSubmit = async (data: FormData) => {
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
+    try {
+      setLoading(true);
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
 
-    if (response.ok) {
-      const data = await response.json();
-      setUser(data.user);
-      router.push("/login");
-    } else {
-      // Handle error
-      console.error("Registration failed");
+      if (response.ok) {
+        const data = await response.json();
+        setUser(data.user);
+        router.push("/buyers");
+      } else {
+        // Handle error
+        console.error("Registration failed");
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -90,8 +100,14 @@ export default function RegisterPage() {
             </p>
           )}
         </div>
-        <Button type="submit" variant="primary">
-          Register
+        <Button
+          className="flex disabled:bg-neutral-600 items-center gap-2"
+          disabled={loading}
+          type="submit"
+          variant="primary"
+        >
+          <p>Register</p>
+          {loading && <LoaderCircle className="animate-spin" size={16} />}
         </Button>
         <p className="text-sm">
           Already have an account?{" "}

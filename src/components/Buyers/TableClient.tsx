@@ -2,10 +2,11 @@
 
 import { useUser } from "@/context/userContext";
 import { Buyer } from "./Buyer.type";
-import { ArrowUpRight, Pen, Trash2 } from "lucide-react";
+import { ArrowUpRight, LoaderCircle, Pen, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useBuyer } from "@/context/buyerContext";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function TableClientRow({
   fromInput = false,
@@ -21,14 +22,22 @@ export default function TableClientRow({
   if (!buyer) return null;
   const { user } = useUser();
   const { setBuyers } = useBuyer();
+  const [loading, setLoading] = useState(false);
   const navigate = useRouter();
   const handleDelete = async () => {
-    const response = await fetch(`/api/buyers/${buyer.id}`, {
-      method: "DELETE",
-    });
-    if (response.ok) {
-      setBuyers((prev) => prev.filter((b) => b.id !== buyer.id));
-      navigate.refresh();
+    try {
+      setLoading(true);
+      const response = await fetch(`/api/buyers/${buyer.id}`, {
+        method: "DELETE",
+      });
+      if (response.ok) {
+        setBuyers((prev) => prev.filter((b) => b.id !== buyer.id));
+        navigate.refresh();
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
   return (
@@ -47,12 +56,16 @@ export default function TableClientRow({
               <Link href={`/buyers/${buyer.id}`}>
                 <Pen size={16} className="cursor-pointer" color="green" />
               </Link>
-              <Trash2
-                onClick={handleDelete}
-                size={16}
-                className="cursor-pointer"
-                color="red"
-              />
+              {!loading ? (
+                <Trash2
+                  onClick={handleDelete}
+                  size={16}
+                  className="cursor-pointer"
+                  color="red"
+                />
+              ) : (
+                <LoaderCircle className="animate-spin" size={16} color="red" />
+              )}
             </>
           ) : (
             <Link href={`/buyers/${buyer.id}`}>
